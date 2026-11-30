@@ -1,0 +1,26 @@
+# 构建产物与二进制，不入库
+__pycache__/
+.apply-backup/
+# 厂商目录里指向外部仓库的符号链接
+android/hardware/rockchip/rk1820/.git
+# 厂商预编译工具与固件（93M，需要时从厂商包重新获取）
+android/hardware/rockchip/rk1820/firmware_update/
+*.pyc
+*.o
+*.a
+*.so
+*.apk
+*.img
+*.bin
+*.log
+*.tar
+*.tar.gz
+*.tar.bz2
+*.tar.xz
+*.zip
+
+# 第三方/厂商资料与预编译工具
+projects/docs/datasheet/
+projects/remote-desktop/apks/
+projects/android-docker/logs/
+projects/eavb/out/
