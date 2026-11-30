@@ -1,0 +1,72 @@
+type vendor_rknnsmi_default, domain;
+type vendor_rknnsmi_default_exec, exec_type, vendor_file_type, file_type;
+type vendor_rknnsmi_data_file, file_type, data_file_type;
+
+type vendor_rknnsmi_lock_file, file_type;
+type_transition vendor_init tmpfs:file vendor_rknnsmi_lock_file;
+allow vendor_init vendor_rknnsmi_lock_file:file create_file_perms;
+allow vendor_rknnsmi_default vendor_rknnsmi_lock_file:file { open read write getattr lock };
+
+init_daemon_domain(vendor_rknnsmi_default)
+
+# Register the AIDL service in servicemanager
+add_service(vendor_rknnsmi_default, hal_rknnsmi_service)
+
+# Not using hal_server_domain: this service is a vendor-private daemon, not a
+# standard HAL. halserverdomain triggers hal_neverallows.te tcp_socket neverallow
+# which blocks librknnsmi's transfer_ctrl loopback TCP control channel.
+binder_use(vendor_rknnsmi_default)
+
+# Single-instance lock file under /data/vendor/rknnsmi
+allow vendor_rknnsmi_default vendor_rknnsmi_data_file:dir { search write add_name remove_name };
+allow vendor_rknnsmi_default vendor_rknnsmi_data_file:file { create open read write getattr unlink lock };
+
+# librknnsmi builds without TMPDIR support fall back to /mnt for the
+# cross-process lock, so label that object as a vendor HAL temp file.
+type_transition vendor_rknnsmi_default tmpfs:file appdomain_tmpfs;
+# It also reads config files exposed on tmpfs.
+allow vendor_rknnsmi_default appdomain_tmpfs:file { create open read write getattr lock unlink };
+
+allow vendor_rknnsmi_default block_device:dir { search };
+
+# Allow access to PCI device information in sysfs for RKNN SMI PCIe communication
+allow vendor_rknnsmi_default sysfs_net:dir { read search open };
+allow vendor_rknnsmi_default sysfs_net:file { read write open getattr };
+allow vendor_rknnsmi_default sysfs_net:lnk_file { read };
+
+allow vendor_rknnsmi_default sysfs_dev:file { open read };
+
+# Allow access to PCIe device files for communication
+allow vendor_rknnsmi_default pcie_device:chr_file { read write open ioctl map getattr };
+allow vendor_rknnsmi_default usb_serial_device:chr_file getattr;
+
+# Allow scanning /dev for pcie-rkep-* nodes (pci_scan_rkep_devices uses scandir("/dev"))
+allow vendor_rknnsmi_default device:dir { read open search getattr };
+
+# Allow TCP socket for transfer_ctrl control channel (127.0.0.1 loopback)
+allow vendor_rknnsmi_default self:tcp_socket { create_stream_socket_perms };
+allow vendor_rknnsmi_default port:tcp_socket name_connect;
+
+# Allow access to /sys/devices/platform/ nodes for power/voltage/current monitoring
+# Path: /sys/devices/platform/feca0000.i2c/i2c-8/8-0040/hwmon/hwmon12/power1_input
+# Nodes: power1_input, in1_input, curr1_input
+allow vendor_rknnsmi_default sysfs:dir { search };
+allow vendor_rknnsmi_default sysfs:file { read open getattr };
+allow vendor_rknnsmi_default sysfs:lnk_file { read };
+allow vendor_rknnsmi_default sysfs_dev:dir { search };
+allow vendor_rknnsmi_default sysfs_dev:file { open read };
+
+# Allow executing /vendor/bin/sh with domain transition
+allow vendor_rknnsmi_default vendor_shell_exec:file { execute };
+allow vendor_rknnsmi_default vendor_shell:process { transition noatsecure rlimitinh siginh };
+type_transition vendor_rknnsmi_default vendor_shell_exec:process vendor_shell;
+
+allow vendor_shell vendor_rknnsmi_default:fd use;
+allow vendor_shell vendor_rknnsmi_default:fifo_file { read write };
+allow vendor_shell vendor_rknnsmi_data_file:dir { search write };
+allow vendor_shell vendor_rknnsmi_data_file:dir { getattr };
+allow vendor_shell vendor_rknnsmi_data_file:file { open read write };
+allow vendor_shell pcie_device:chr_file { read write open ioctl };
+allow vendor_shell sysfs:dir { read search open };
+allow vendor_shell sysfs:file { read getattr open };
+allow vendor_shell sysfs:lnk_file { read };

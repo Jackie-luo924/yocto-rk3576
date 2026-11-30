@@ -1,0 +1,28 @@
+aidl_interface {
+    name: "rockchip.aidl.rknnmodeltest",
+    vendor_available: true,
+    srcs: [
+        "rockchip/aidl/rknnmodeltest/*.aidl",
+    ],
+    owner: "rockchip",
+    stability: "vintf",
+    backend: {
+        java: {
+            enabled: true,
+            platform_apis: true,
+        },
+        cpp: {
+            enabled: true,
+        },
+        ndk: {
+            enabled: true,
+        },
+    },
+    versions_with_info: [
+        {
+            version: "1",
+            imports: [],
+        },
+    ],
+    frozen: true,
+}

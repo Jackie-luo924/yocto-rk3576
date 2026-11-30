@@ -1,0 +1,46 @@
+cc_library_headers {
+    name: "librknnsmi_headers",
+    vendor: true,
+    export_include_dirs: ["include"],
+}
+
+cc_prebuilt_library_static {
+    name: "librknnsmi",
+    vendor_available: true,
+    compile_multilib: "64",
+    srcs: ["lib/librknnsmi.a"],
+    export_include_dirs: ["include"],
+}
+
+cc_binary {
+    name: "rockchip.aidl.rknnsmi-service",
+    relative_install_path: "hw",
+    vendor: true,
+    init_rc: ["rknnsmi-rockchip.rc"],
+    vintf_fragments: ["rknnsmi-rockchip.xml"],
+    srcs: [
+        "service.cpp",
+        "RknnSmi.cpp",
+    ],
+    shared_libs: [
+        "libbase",
+        "libbinder_ndk",
+        "liblog",
+        "libutils",
+        "rockchip.aidl.rknnsmi-V2-ndk",
+	"libc"
+    ],
+    static_libs: [
+        "librknnsmi",
+    ],
+    header_libs: [
+        "librknnsmi_headers",
+    ],
+
+    ldflags: [
+        "-Wl,--whole-archive",
+        "-Wl,--no-undefined",
+        "-Wl,--allow-multiple-definition",
+        "-Wl,--as-needed",
+    ],
+}

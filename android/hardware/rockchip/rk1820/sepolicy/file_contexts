@@ -1,0 +1,38 @@
+#
+# Copyright 2025 Rockchip Limited
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+# rk1820_firmware_update_server
+/vendor/bin/pcie_upgrade_tool u:object_r:rk1820_firmware_update_server_exec:s0
+/vendor/bin/upgrade_tool u:object_r:rk1820_firmware_update_server_exec:s0
+/vendor/bin/rknn_upgrade_tool u:object_r:rk1820_firmware_update_server_exec:s0
+/vendor/bin/rknn-mdns u:object_r:rk1820_firmware_update_server_exec:s0
+# rknn3_transfer
+/vendor/bin/rknn3_transfer_proxy u:object_r:rk1820_firmware_update_server_exec:s0
+
+# Unified RKNN upgrade tool (support both naming conventions)
+# /vendor/bin/rknn_upgrade_tool u:object_r:rknn_upgrade_tool_exec:s0
+
+# Vendor versions of system tools
+/vendor/bin/lspci u:object_r:vendor_toolbox_exec:s0
+/vendor/bin/lsusb u:object_r:vendor_toolbox_exec:s0
+
+/dev/socket/transfer_proxy.*                     u:object_r:transfer_proxy_socket:s0
+/dev/pcie-dev                                   u:object_r:pcie_device:s0
+
+/data/vendor/rknn(/.*)?    u:object_r:vendor_rk1820_data_dir:s0
+/data/local/tmp/rknnsmi\.lock    u:object_r:rknnsmi_lock_file:s0
+/sys/bus/pci(/.*)? u:object_r:sysfs_net:s0
+/sys/bus/platform/drivers/rk-pcie/bind u:object_r:sysfs_rk_pcie:s0
+/sys/bus/platform/drivers/rk-pcie/unbind u:object_r:sysfs_rk_pcie:s0

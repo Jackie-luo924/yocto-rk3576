@@ -1,0 +1,10 @@
+name: "rockchip.aidl.rknnmodeltest"
+
+description: "Rockchip RK1820 NPU firmware and tools"
+third_party {
+  license_type: NOTICE
+  url {
+    type: HOMEPAGE
+    value: "https://www.rock-chips.com"
+  }
+}

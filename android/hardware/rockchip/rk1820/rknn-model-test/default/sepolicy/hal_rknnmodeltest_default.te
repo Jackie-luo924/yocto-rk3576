@@ -1,0 +1,48 @@
+type hal_rknnmodeltest_default, domain;
+type hal_rknnmodeltest_default_exec, exec_type, vendor_file_type, file_type;
+
+init_daemon_domain(hal_rknnmodeltest_default)
+
+hal_server_domain(hal_rknnmodeltest_default, hal_rknnmodeltest)
+binder_use(hal_rknnmodeltest_default)
+
+# Allow access to RKNN device (PCIe device for RK1820)
+allow hal_rknnmodeltest_default pcie_device:chr_file { read write open ioctl map };
+
+# Allow access to DMA-BUF heap devices for memory allocation
+allow hal_rknnmodeltest_default dmabuf_system_heap_device:chr_file { read write open ioctl map };
+
+# Allow HAL to read model files from /vendor/etc/rk1820/ directory
+allow hal_rknnmodeltest_default vendor_file:dir { search read open };
+allow hal_rknnmodeltest_default vendor_file:file { read open getattr map };
+allow hal_rknnmodeltest_default vendor_file:lnk_file { read };
+
+# Allow adding the AIDL service to Service Manager
+allow hal_rknnmodeltest_default hal_rknnmodeltest_service:service_manager { add };
+
+# Allow logging
+allow hal_rknnmodeltest_default kmsg_device:chr_file { write open };
+
+# 1. Allow HAL to access RKNN device (PCIe) directly
+allow hal_rknnmodeltest_default pcie_device:chr_file { read write open ioctl map };
+
+# 2. Allow HAL to access sysfs (needed by RKNN API)
+allow hal_rknnmodeltest_default sysfs:dir { read search open };
+allow hal_rknnmodeltest_default sysfs:file { read getattr open };
+allow hal_rknnmodeltest_default sysfs:lnk_file { read };
+allow hal_rknnmodeltest_default sysfs_net:dir { read search open };
+allow hal_rknnmodeltest_default sysfs_net:file { read open getattr };
+allow hal_rknnmodeltest_default sysfs_net:lnk_file { read };
+allow hal_rknnmodeltest_default sysfs_dev:file { read open getattr };
+allow hal_rknnmodeltest_default proc:dir { read search open };
+allow hal_rknnmodeltest_default proc:file { read open getattr };
+
+# 3. Allow HAL to access transfer_proxy socket (RKNN communication)
+allow hal_rknnmodeltest_default transfer_proxy_socket:sock_file { write create getattr setattr unlink };
+
+# Allow HAL to connect to transfer_proxy server socket
+allow hal_rknnmodeltest_default rk1820_firmware_update_server:unix_stream_socket { connectto };
+
+# Allow HAL to read files from shared storage mounted through FUSE
+allow hal_rknnmodeltest_default fuse:file r_file_perms;
+

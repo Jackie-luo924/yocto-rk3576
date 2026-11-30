@@ -1,0 +1,9 @@
+# Native SystemSuspend uses the same SMI AIDL service as CarService.
+# Use the public server attribute because system_suspend is a private platform type.
+allow system_suspend_server hal_rknnsmi_service:service_manager find;
+binder_call(system_suspend_server, vendor_rknnsmi_default)
+binder_call(vendor_rknnsmi_default, system_suspend_server)
+
+# AAOS still writes mem in SystemPowerControlHelper after the AIDL suspend callbacks.
+# PCIe/sysfs discovery and SMI power operations are owned by the vendor daemon.
+allow system_app sysfs_power:file { open write };

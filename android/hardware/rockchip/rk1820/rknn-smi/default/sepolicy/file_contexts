@@ -1,0 +1,10 @@
+/vendor/bin/hw/rockchip.aidl.rknnsmi-service u:object_r:vendor_rknnsmi_default_exec:s0
+
+# RKNN SMI lock file directory
+/data/vendor/rknnsmi(/.*)? u:object_r:vendor_rknnsmi_data_file:s0
+
+# Cross-process lock created by init in tmpfs
+/mnt/rknnsmi.lock u:object_r:vendor_rknnsmi_lock_file:s0
+
+# PCIe device files for RKNN SMI
+/dev/pcie-rkep-.* u:object_r:pcie_device:s0

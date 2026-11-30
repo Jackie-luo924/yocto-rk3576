@@ -1,0 +1,19 @@
+
+# Attribute declaration
+hal_attribute(rknnmodeltest)
+hal_attribute_service(hal_rknnmodeltest, hal_rknnmodeltest_service)
+
+binder_call(hal_rknnmodeltest_client, hal_rknnmodeltest_server)
+binder_call(hal_rknnmodeltest_server, hal_rknnmodeltest_client)
+hal_client_domain(system_app, hal_rknnmodeltest)
+hal_client_domain(shell, hal_rknnmodeltest)
+
+neverallow {
+    domain
+    -system_app
+    -shell
+    -hwservicemanager
+    -servicemanager
+    -vndservicemanager
+    -hal_rknnmodeltest_client
+} hal_rknnmodeltest_server:binder { call transfer };

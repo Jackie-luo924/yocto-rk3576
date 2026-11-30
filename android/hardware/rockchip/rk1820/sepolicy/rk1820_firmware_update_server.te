@@ -1,0 +1,190 @@
+#
+# Copyright 2025 Rockchip Limited
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+type rk1820_firmware_update_server, domain, socket_between_core_and_vendor_violators;
+type rk1820_firmware_update_server_exec, exec_type, vendor_file_type, file_type;
+type hugetlbfs_t, fs_type, tmpfs_type, dev_type;
+type vendor_rk1820_data_dir, file_type, data_file_type;
+type vendor_rk1820_data_file, file_type, data_file_type;
+init_daemon_domain(rk1820_firmware_update_server);
+
+dontaudit rk1820_firmware_update_server sysfs:file rw_file_perms;
+dontaudit rk1820_firmware_update_server sysfs:dir rw_file_perms;
+allow rk1820_firmware_update_server proc:file r_file_perms;
+allow rk1820_firmware_update_server self:capability sys_admin;
+allow rk1820_firmware_update_server rk1820_data_file:file { write read };
+allow rk1820_firmware_update_server hugetlbfs_t:file { map read write open };
+allow rk1820_firmware_update_server unlabeled:file { map read write open};
+
+allow rk1820_firmware_update_server kmsg_debug_device:chr_file { getattr open write ioctl };
+allow rk1820_firmware_update_server sysfs_net:file { open write read getattr ioctl };
+allow rk1820_firmware_update_server sysfs_net:lnk_file r_file_perms;
+allow rk1820_firmware_update_server sysfs_net:dir r_dir_perms;
+
+# SysFS access
+allow rk1820_firmware_update_server {
+    sysfs_dev
+}:file r_file_perms;
+
+# ProcFS access
+allow rk1820_firmware_update_server {
+    proc_meminfo
+}:file r_file_perms;
+
+allow rk1820_firmware_update_server vendor_rk1820_data_dir:dir {
+    write create add_name remove_name search
+};
+allow rk1820_firmware_update_server vendor_rk1820_data_file:file {
+    create write unlink rename
+};
+allow rk1820_firmware_update_server vendor_rk1820_data_dir:file {
+    write create open getattr read unlink append rename
+};
+allow rk1820_firmware_update_server vendor_rk1820_data_dir:sock_file {
+    create write read open getattr setattr unlink
+};
+
+# PCIe device node access
+allow rk1820_firmware_update_server pcie_device:chr_file { read write ioctl map open };
+
+# USB device node access
+allow rk1820_firmware_update_server usb_device:chr_file { read write ioctl map open getattr };
+allow rk1820_firmware_update_server usb_device:dir { read open getattr search };
+allow rk1820_firmware_update_server sysfs_usb:dir { read open getattr search };
+allow rk1820_firmware_update_server sysfs_usb:file { open read write getattr };
+allow rk1820_firmware_update_server device:dir { open read search };
+
+# USB sysfs access (use generic sysfs since sysfs_usb is not available)
+allow rk1820_firmware_update_server sysfs:dir { read open getattr search };
+allow rk1820_firmware_update_server sysfs:file { read open getattr };
+allow rk1820_firmware_update_server sysfs:lnk_file { read getattr };
+
+# Netlink socket permissions for device events
+allow rk1820_firmware_update_server rk1820_firmware_update_server:netlink_kobject_uevent_socket { create bind setopt read };
+
+# Allow execution of same-type binaries (pcie_upgrade_tool, etc.)
+allow rk1820_firmware_update_server rk1820_firmware_update_server_exec:file { execute execute_no_trans entrypoint };
+
+# Allow execution of system utilities (lspci, etc.)
+allow rk1820_firmware_update_server vendor_toolbox_exec:file { execute execute_no_trans };
+
+get_prop(rk1820_firmware_update_server, vendor_rk1820_prop);
+
+# Debug and logging
+allow rk1820_firmware_update_server kmsg_debug_device:chr_file { getattr open write ioctl };
+
+# Network and sysfs access
+allow rk1820_firmware_update_server sysfs_net:file r_file_perms;
+allow rk1820_firmware_update_server sysfs_net:lnk_file r_file_perms;
+allow rk1820_firmware_update_server sysfs_net:dir r_dir_perms;
+allow rk1820_firmware_update_server sysfs:dir { read open getattr };
+
+# TCP/UDP socket and network capabilities
+allow rk1820_firmware_update_server self:tcp_socket { create connect getopt setopt read write bind listen accept };
+allow rk1820_firmware_update_server self:udp_socket { create connect getopt setopt read write bind ioctl };
+allow rk1820_firmware_update_server port:tcp_socket { name_bind };
+allow rk1820_firmware_update_server port:udp_socket { name_bind };
+allow rk1820_firmware_update_server node:tcp_socket { node_bind };
+allow rk1820_firmware_update_server node:udp_socket { node_bind };
+allow rk1820_firmware_update_server netd:unix_stream_socket connectto;
+allow rk1820_firmware_update_server self:capability { net_raw };
+allow rk1820_firmware_update_server port:tcp_socket { name_connect };
+allow rk1820_firmware_update_server fwmarkd_socket:sock_file { write };
+allow rk1820_firmware_update_server init:unix_stream_socket { connectto };
+allow netd rk1820_firmware_update_server:fd { use };
+allow netd rk1820_firmware_update_server:tcp_socket { read write getattr getopt setopt };
+
+# Netlink socket
+allow rk1820_firmware_update_server self:netlink_kobject_uevent_socket { setopt bind create read };
+allow rk1820_firmware_update_server self:netlink_route_socket { create bind getattr read write nlmsg_read nlmsg_readpriv };
+
+# File execution and sysfs access
+allow rk1820_firmware_update_server vendor_file:file execute_no_trans;
+allow rk1820_firmware_update_server sysfs_wake_lock:file { open read write };
+allow rk1820_firmware_update_server self:capability2 { block_suspend };
+
+# System file access
+allow rk1820_firmware_update_server sysfs_dev:file { open read getattr };
+allow rk1820_firmware_update_server sysfs:file { open read getattr };
+allow rk1820_firmware_update_server kernel:file { open read getattr };
+allow rk1820_firmware_update_server kernel:dir { open read search };
+allow rk1820_firmware_update_server init:file { open read getattr };
+allow rk1820_firmware_update_server init:dir { open read search };
+allow rk1820_firmware_update_server device:dir { open read };
+
+# PCIe and socket device access
+allow rk1820_firmware_update_server pcie_device:chr_file { open read write ioctl map };
+allow rk1820_firmware_update_server socket_device:dir { open read write add_name create remove_name };
+allow rk1820_firmware_update_server socket_device:sock_file { open read write create unlink setattr };
+allow rk1820_firmware_update_server transfer_proxy_socket:sock_file { create write read unlink setattr };
+
+# Tool execution
+allow rk1820_firmware_update_server vendor_toolbox_exec:file { execute_no_trans };
+allow rk1820_firmware_update_server vendor_shell_exec:file { execute_no_trans };
+# allow rk1820_firmware_update_server rknn3_transfer_proxy_exec:file { execute execute_no_trans };
+
+# GPU device access
+allow rk1820_firmware_update_server gpu_device:chr_file { open read write map ioctl };
+allow rk1820_firmware_update_server gpu_device:dir { search };
+
+# Service manager and HAL access
+allow rk1820_firmware_update_server servicemanager:file { read };
+allow rk1820_firmware_update_server hwservicemanager:file { read };
+allow rk1820_firmware_update_server vndservicemanager:file { read };
+allow rk1820_firmware_update_server hal_gatekeeper_default:file { read };
+allow rk1820_firmware_update_server hal_thermal_default:file { read };
+allow rk1820_firmware_update_server hal_usb_gadget_default:file { read };
+allow rk1820_firmware_update_server hal_light_default:file { read };
+allow rk1820_firmware_update_server rk_output_hal:file { read };
+allow rk1820_firmware_update_server idmap:file { read };
+
+# File type auto transition for transfer_proxy socket
+file_type_auto_trans(rk1820_firmware_update_server, socket_device, transfer_proxy_socket);
+
+allow system_app transfer_proxy_socket:sock_file { write };
+allow system_app rk1820_firmware_update_server:unix_stream_socket { connectto };
+
+# Allow shell to inspect and manage PCBA test data in the firmware-update data
+# directory while remaining in the shell domain.
+allow shell vendor_rk1820_data_dir:dir { search getattr open read write add_name remove_name create rmdir };
+allow shell vendor_rk1820_data_dir:file { getattr open read map ioctl execute execute_no_trans create write append unlink rename setattr };
+
+# PCBA scripts run rknn-smi/rknn-console and the RK1820 PCIe device from shell.
+allow shell pcie_device:chr_file { getattr open read write map ioctl };
+allow shell rk1820_firmware_update_server_exec:file { getattr open read map execute execute_no_trans };
+allow shell sysfs_net:lnk_file read;
+allow shell sysfs_dev:file r_file_perms;
+allow shell sysfs_net:file r_file_perms;
+
+# PCBA invokes PCIe platform driver bind/unbind through shell commands.
+allow { shell vendor_shell rk1820_firmware_update_server } sysfs_rk_pcie:file {
+    open read write getattr ioctl
+};
+
+# Vendor shell invoked by PCBA scripts writes the RKNN SMI log and inherits the
+# shell-owned RKNN SMI lock file.
+# The lock is created under /data/local/tmp, so vendor_shell needs the platform's
+# documented core/vendor data sharing exception for this narrow file type.
+typeattribute vendor_shell data_between_core_and_vendor_violators;
+allow vendor_shell vendor_rk1820_data_dir:file { open append };
+allow vendor_shell rknnsmi_lock_file:file { open read write getattr lock };
+
+# Vendor shell helpers inherit shell-owned pipes and TCP sockets.
+allow vendor_shell shell:fifo_file rw_file_perms;
+allow vendor_shell shell:tcp_socket { getattr getopt read write setopt };
+
+# Allow NPU proxy to use dmabuf fds passed from system_app (e.g. RKDream)
+allow rk1820_firmware_update_server system_app:fd { use };

@@ -1,0 +1,16 @@
+// SystemSuspend transaction client for the RKNN SMI AIDL service.
+cc_library_static {
+    name: "librk182x_suspend",
+    compile_multilib: "64",
+    srcs: ["Rk182xPower.cpp"],
+    export_include_dirs: ["include"],
+    shared_libs: [
+        "libbinder_ndk",
+        "liblog",
+        "rockchip.aidl.rknnsmi-V2-ndk",
+    ],
+    cflags: [
+        "-Wall",
+        "-Werror",
+    ],
+}

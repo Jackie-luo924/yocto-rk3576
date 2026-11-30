@@ -1,0 +1,6 @@
+service vendor.rknnmodeltest-default /vendor/bin/hw/rockchip.aidl.rknnmodeltest-service
+    interface aidl rockchip.aidl.rknnmodeltest.IRknnModelTest/default
+    class hal
+    user system
+    group system
+    shutdown critical

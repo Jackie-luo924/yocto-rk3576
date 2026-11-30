@@ -1,0 +1,2 @@
+genfscon sysfs /bus/platform/drivers/rk-pcie/bind u:object_r:sysfs_rk_pcie:s0
+genfscon sysfs /bus/platform/drivers/rk-pcie/unbind u:object_r:sysfs_rk_pcie:s0

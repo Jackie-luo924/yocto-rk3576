@@ -1,0 +1,8 @@
+# RKNN SMI AIDL service is a vendor-private daemon, not a standard HAL attribute
+# domain. Using hal_attribute() triggers process fork neverallow because the
+# service needs vendor_shell transition and TCP sockets.
+allow { system_app mediaserver } hal_rknnsmi_service:service_manager find;
+
+binder_call(system_app, vendor_rknnsmi_default)
+binder_call(mediaserver, vendor_rknnsmi_default)
+binder_call(vendor_rknnsmi_default, system_app)

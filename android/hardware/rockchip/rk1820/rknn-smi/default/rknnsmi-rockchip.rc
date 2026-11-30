@@ -1,0 +1,12 @@
+on post-fs-data
+    mkdir /data/vendor/rknnsmi 0770 system system
+    # Current librknnsmi opens but does not create /mnt/rknnsmi.lock.
+    write /mnt/rknnsmi.lock ""
+    chmod 0660 /mnt/rknnsmi.lock
+    chown system system /mnt/rknnsmi.lock
+
+service vendor.rockchip_aidl_rknnsmi /vendor/bin/hw/rockchip.aidl.rknnsmi-service
+    interface aidl rockchip.aidl.rknnsmi.IRknnSmi/default
+    class hal
+    user system
+    group system

@@ -1,0 +1,36 @@
+aidl_interface {
+    name: "rockchip.aidl.rknnsmi",
+    vendor_available: true,
+    srcs: [
+        "rockchip/aidl/rknnsmi/*.aidl",
+    ],
+    owner: "rknnsmi",
+    stability: "vintf",
+    backend: {
+        java: {
+            sdk_version: "module_current",
+            min_sdk_version: "33",
+            apex_available: [
+                "//apex_available:platform",
+                "com.android.car.framework",
+            ],
+        },
+        cpp: {
+            enabled: true,
+        },
+        ndk: {
+            enabled: true,
+        },
+    },
+    versions_with_info: [
+        {
+            version: "1",
+            imports: [],
+        },
+        {
+            version: "2",
+            imports: [],
+        },
+    ],
+    frozen: true,
+}

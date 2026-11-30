@@ -1,0 +1,51 @@
+cc_defaults {
+    name: "librknnsmi_client_defaults",
+    shared_libs: [
+        "libbinder_ndk",
+        "libbase",
+        "liblog",
+        "rockchip.aidl.rknnsmi-V2-ndk",
+    ],
+}
+
+cc_library {
+    name: "librknnsmi_client",
+    srcs: [
+        "RknnSmiClient.cpp",
+    ],
+    defaults: [
+        "librknnsmi_client_defaults",
+    ],
+    export_include_dirs: ["."],
+    vendor: true,
+}
+
+cc_binary {
+    name: "RegisterDemo",
+    srcs: [
+        "register_demo.cpp",
+    ],
+    static_libs: [
+        "librknnsmi_client",
+    ],
+    defaults: [
+        "librknnsmi_client_defaults",
+    ],
+    vendor: true,
+}
+
+cc_binary {
+    name: "RunOnceTest",
+    srcs: [
+        "runonce_test.cpp",
+    ],
+    static_libs: [
+        "librknnsmi_client",
+    ],
+    defaults: [
+        "librknnsmi_client_defaults",
+    ],
+    vendor: true,
+}
+
+

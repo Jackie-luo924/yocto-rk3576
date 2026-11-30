@@ -1,0 +1,23 @@
+#
+# Copyright 2025 Rockchip Limited
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+# Allow init to execute vendor files when starting vendor services
+allow init vendor_file:file execute;
+
+# Allow init to execute firmware update tools
+allow init rk1820_firmware_update_server_exec:file execute;
+
+# Allow init to set/clear USB detection properties
+allow init vendor_rk1820_prop:property_service set;

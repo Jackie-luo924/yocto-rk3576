@@ -1,0 +1,35 @@
+cc_library_headers {
+    name: "librknnmodeltest_headers",
+    vendor: true,
+    export_include_dirs: ["include"],
+}
+cc_prebuilt_library_shared {
+    name: "librknn3_model_test",
+    vendor: true,
+    srcs: ["lib/librknn3_model_test.so"],
+    check_elf_files: false,
+}
+
+cc_binary {
+    name: "rockchip.aidl.rknnmodeltest-service",
+    relative_install_path: "hw",
+    vendor: true,
+    init_rc: ["rknnmodeltest-rockchip.rc"],
+    vintf_fragments: ["rknnmodeltest-rockchip.xml"],
+    srcs: [
+        "service.cpp",
+        "RknnModelTest.cpp",
+    ],
+    shared_libs: [
+        "libbase",
+        "libbinder_ndk",
+        "liblog",
+        "libutils",
+        "rockchip.aidl.rknnmodeltest-V1-ndk",
+        "librknn3_model_test",
+    ],
+    header_libs: [
+        "librknnmodeltest_headers",
+    ],
+
+}
