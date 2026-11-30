@@ -1,0 +1,16 @@
+# voice_agent Android init 服务
+# 安装：复制到 /vendor/etc/init/voice_agent.rc（随 vendor 镜像）
+# 二进制与配置：/data/vendor/voice/bin/voice_agent、/data/vendor/voice/voice.conf
+
+service voice_agent /data/vendor/voice/bin/voice_agent --config /data/vendor/voice/voice.conf
+    class main
+    user root
+    group root net_raw audio
+    capabilities NET_RAW NET_BIND_SERVICE
+    priority -10
+    stdio_to_kmsg
+    restart_period 5
+    restart_on_failure
+
+on property:sys.boot_completed=1
+    start voice_agent
