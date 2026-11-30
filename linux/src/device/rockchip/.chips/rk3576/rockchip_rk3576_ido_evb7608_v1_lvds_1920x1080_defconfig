@@ -1,0 +1,8 @@
+RK_BUILDROOT_BASE_CFG="rk3576"
+RK_CHIP_FAMILY="rk3576"
+# RK_WIFIBT is not set
+RK_UBOOT_SPL=y
+RK_KERNEL_DTS_NAME="ido-evb7608-v1b-lvds-1920x1080"
+RK_USE_FIT_IMG=y
+RK_PARAMETER="parameter.txt"
+RK_KERNEL_CFG="rockchip_linux_rk3576_defconfig"
