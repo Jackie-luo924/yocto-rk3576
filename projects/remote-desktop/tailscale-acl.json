@@ -1,0 +1,43 @@
+{
+  "_comment": "Tailscale ACL 策略 — RK3576 远程桌面专用",
+  "_comment_2": "安全边界：仅允许手机访问 RK3576 的 ADB 端口（5555 或无线调试动态端口段）",
+  "_comment_3": "在 https://login.tailscale.com/admin/acls 粘贴本文件内容",
+
+  "acls": [
+    {
+      "action": "accept",
+      "src": ["tag:phone", "tag:admin"],
+      "dst": [
+        "tag:rk3576:5555",
+        "tag:rk3576:32768-61000"
+      ]
+    },
+    {
+      "action": "accept",
+      "src": ["tag:rk3576"],
+      "dst": ["tag:phone:*", "tag:admin:*"]
+    }
+  ],
+
+  "tagOwners": {
+    "tag:rk3576": ["autogroup:admin"],
+    "tag:phone":   ["autogroup:admin"],
+    "tag:admin":   ["autogroup:admin"]
+  },
+
+  "ssh": [
+    {
+      "action": "check",
+      "src": ["tag:admin"],
+      "dst": ["tag:rk3576"],
+      "users": ["root"]
+    }
+  ],
+
+  "nodeAttrs": [
+    {
+      "target": ["tag:rk3576"],
+      "attr": ["funnel:off"]
+    }
+  ]
+}

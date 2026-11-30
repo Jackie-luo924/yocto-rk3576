@@ -1,0 +1,332 @@
+diff --git a/server/src/main/java/com/genymobile/scrcpy/Options.java b/server/src/main/java/com/genymobile/scrcpy/Options.java
+index 26a6ba9..ba43926 100644
+--- a/server/src/main/java/com/genymobile/scrcpy/Options.java
++++ b/server/src/main/java/com/genymobile/scrcpy/Options.java
+@@ -38,6 +38,9 @@ public class Options {
+     private float maxFps;
+     private float angle;
+     private boolean tunnelForward;
++    private int tcpVideoPort = -1;
++    private int tcpAudioPort = -1;
++    private int tcpControlPort = -1;
+     private Rect crop;
+     private boolean control = true;
+     private int displayId;
+@@ -151,6 +154,18 @@ public class Options {
+         return tunnelForward;
+     }
+ 
++    public int getTcpVideoPort() {
++        return tcpVideoPort;
++    }
++
++    public int getTcpAudioPort() {
++        return tcpAudioPort;
++    }
++
++    public int getTcpControlPort() {
++        return tcpControlPort;
++    }
++
+     public Rect getCrop() {
+         return crop;
+     }
+@@ -414,6 +429,15 @@ public class Options {
+                 case "tunnel_forward":
+                     options.tunnelForward = Boolean.parseBoolean(value);
+                     break;
++                case "tcp_video_port":
++                    options.tcpVideoPort = parsePort("tcp_video_port", value);
++                    break;
++                case "tcp_audio_port":
++                    options.tcpAudioPort = parsePort("tcp_audio_port", value);
++                    break;
++                case "tcp_control_port":
++                    options.tcpControlPort = parsePort("tcp_control_port", value);
++                    break;
+                 case "crop":
+                     if (!value.isEmpty()) {
+                         options.crop = parseCrop(value);
+@@ -631,6 +655,19 @@ public class Options {
+         return CameraAspectRatio.fromFloat(floatAr);
+     }
+ 
++    private static int parsePort(String key, String value) {
++        int port;
++        try {
++            port = Integer.parseInt(value);
++        } catch (NumberFormatException e) {
++            throw new IllegalArgumentException("Invalid port for " + key + ": \"" + value + "\"");
++        }
++        if (port < 1 || port > 65535) {
++            throw new IllegalArgumentException("Port for " + key + " must be between 1 and 65535: " + port);
++        }
++        return port;
++    }
++
+     private static float parseFloat(String key, String value) {
+         try {
+             return Float.parseFloat(value);
+diff --git a/server/src/main/java/com/genymobile/scrcpy/Server.java b/server/src/main/java/com/genymobile/scrcpy/Server.java
+index d7d1a76..a41f310 100644
+--- a/server/src/main/java/com/genymobile/scrcpy/Server.java
++++ b/server/src/main/java/com/genymobile/scrcpy/Server.java
+@@ -102,7 +102,8 @@ public final class Server {
+ 
+         List<AsyncProcessor> asyncProcessors = new ArrayList<>();
+ 
+-        DesktopConnection connection = DesktopConnection.open(scid, tunnelForward, video, audio, control, sendDummyByte);
++        DesktopConnection connection = DesktopConnection.open(scid, tunnelForward, video, audio, control, sendDummyByte,
++                options.getTcpVideoPort(), options.getTcpAudioPort(), options.getTcpControlPort());
+         try {
+             if (options.getSendDeviceMeta()) {
+                 connection.sendDeviceMeta(Device.getDeviceName());
+diff --git a/server/src/main/java/com/genymobile/scrcpy/control/ControlChannel.java b/server/src/main/java/com/genymobile/scrcpy/control/ControlChannel.java
+index 2f12cdb..799ae79 100644
+--- a/server/src/main/java/com/genymobile/scrcpy/control/ControlChannel.java
++++ b/server/src/main/java/com/genymobile/scrcpy/control/ControlChannel.java
+@@ -3,15 +3,21 @@ package com.genymobile.scrcpy.control;
+ import android.net.LocalSocket;
+ 
+ import java.io.IOException;
++import java.io.InputStream;
++import java.io.OutputStream;
+ 
+ public final class ControlChannel {
+ 
+     private final ControlMessageReader reader;
+     private final DeviceMessageWriter writer;
+ 
++    public ControlChannel(InputStream inputStream, OutputStream outputStream) throws IOException {
++        reader = new ControlMessageReader(inputStream);
++        writer = new DeviceMessageWriter(outputStream);
++    }
++
+     public ControlChannel(LocalSocket controlSocket) throws IOException {
+-        reader = new ControlMessageReader(controlSocket.getInputStream());
+-        writer = new DeviceMessageWriter(controlSocket.getOutputStream());
++        this(controlSocket.getInputStream(), controlSocket.getOutputStream());
+     }
+ 
+     public ControlMessage recv() throws IOException {
+diff --git a/server/src/main/java/com/genymobile/scrcpy/device/DesktopConnection.java b/server/src/main/java/com/genymobile/scrcpy/device/DesktopConnection.java
+index db75aec..fb07e5b 100644
+--- a/server/src/main/java/com/genymobile/scrcpy/device/DesktopConnection.java
++++ b/server/src/main/java/com/genymobile/scrcpy/device/DesktopConnection.java
+@@ -7,10 +7,14 @@ import com.genymobile.scrcpy.util.StringUtils;
+ import android.net.LocalServerSocket;
+ import android.net.LocalSocket;
+ import android.net.LocalSocketAddress;
++import android.os.ParcelFileDescriptor;
+ 
+ import java.io.Closeable;
+ import java.io.FileDescriptor;
+ import java.io.IOException;
++import java.net.InetSocketAddress;
++import java.net.ServerSocket;
++import java.net.Socket;
+ import java.nio.charset.StandardCharsets;
+ 
+ public final class DesktopConnection implements Closeable {
+@@ -19,13 +23,17 @@ public final class DesktopConnection implements Closeable {
+ 
+     private static final String SOCKET_NAME_PREFIX = "scrcpy";
+ 
+-    private final LocalSocket videoSocket;
++    private final Closeable videoSocket;
+     private final FileDescriptor videoFd;
++    private final ParcelFileDescriptor videoPfd;
+ 
+-    private final LocalSocket audioSocket;
++    private final Closeable audioSocket;
+     private final FileDescriptor audioFd;
++    private final ParcelFileDescriptor audioPfd;
+ 
+-    private final LocalSocket controlSocket;
++    private final Closeable controlSocket;
++    private final FileDescriptor controlFd;
++    private final ParcelFileDescriptor controlPfd;
+     private final ControlChannel controlChannel;
+ 
+     private DesktopConnection(LocalSocket videoSocket, LocalSocket audioSocket, LocalSocket controlSocket) throws IOException {
+@@ -33,17 +41,45 @@ public final class DesktopConnection implements Closeable {
+         this.audioSocket = audioSocket;
+         this.controlSocket = controlSocket;
+ 
++        videoPfd = null;
++        audioPfd = null;
++        controlPfd = null;
++
+         videoFd = videoSocket != null ? videoSocket.getFileDescriptor() : null;
+         audioFd = audioSocket != null ? audioSocket.getFileDescriptor() : null;
++        controlFd = controlSocket != null ? controlSocket.getFileDescriptor() : null;
+         controlChannel = controlSocket != null ? new ControlChannel(controlSocket) : null;
+     }
+ 
++    private DesktopConnection(Socket videoSocket, Socket audioSocket, Socket controlSocket, boolean tcp) throws IOException {
++        this.videoSocket = videoSocket;
++        this.audioSocket = audioSocket;
++        this.controlSocket = controlSocket;
++
++        videoPfd = videoSocket != null ? ParcelFileDescriptor.fromSocket(videoSocket) : null;
++        audioPfd = audioSocket != null ? ParcelFileDescriptor.fromSocket(audioSocket) : null;
++        controlPfd = controlSocket != null ? ParcelFileDescriptor.fromSocket(controlSocket) : null;
++
++        videoFd = videoPfd != null ? videoPfd.getFileDescriptor() : null;
++        audioFd = audioPfd != null ? audioPfd.getFileDescriptor() : null;
++        controlFd = controlPfd != null ? controlPfd.getFileDescriptor() : null;
++        controlChannel = controlSocket != null ? new ControlChannel(controlSocket.getInputStream(), controlSocket.getOutputStream()) : null;
++    }
++
+     private static LocalSocket connect(String abstractName) throws IOException {
+         LocalSocket localSocket = new LocalSocket();
+         localSocket.connect(new LocalSocketAddress(abstractName));
+         return localSocket;
+     }
+ 
++    private static Socket acceptTcp(int port) throws IOException {
++        try (ServerSocket serverSocket = new ServerSocket()) {
++            serverSocket.setReuseAddress(true);
++            serverSocket.bind(new InetSocketAddress(port));
++            return serverSocket.accept();
++        }
++    }
++
+     private static String getSocketName(int scid) {
+         if (scid == -1) {
+             // If no SCID is set, use "scrcpy" to simplify using scrcpy-server alone
+@@ -55,6 +91,42 @@ public final class DesktopConnection implements Closeable {
+ 
+     public static DesktopConnection open(int scid, boolean tunnelForward, boolean video, boolean audio, boolean control, boolean sendDummyByte)
+             throws IOException {
++        return open(scid, tunnelForward, video, audio, control, sendDummyByte, -1, -1, -1);
++    }
++
++    public static DesktopConnection open(int scid, boolean tunnelForward, boolean video, boolean audio, boolean control, boolean sendDummyByte,
++            int tcpVideoPort, int tcpAudioPort, int tcpControlPort) throws IOException {
++        if (tcpVideoPort > 0) {
++            if (!video) {
++                throw new IOException("TCP mode requires video");
++            }
++            if (audio && tcpAudioPort <= 0) {
++                throw new IOException("TCP audio requires tcp_audio_port");
++            }
++            if (control && tcpControlPort <= 0) {
++                throw new IOException("TCP control requires tcp_control_port");
++            }
++
++            Socket videoSocket = null;
++            Socket audioSocket = null;
++            Socket controlSocket = null;
++            try {
++                videoSocket = acceptTcp(tcpVideoPort);
++                if (audio) {
++                    audioSocket = acceptTcp(tcpAudioPort);
++                }
++                if (control) {
++                    controlSocket = acceptTcp(tcpControlPort);
++                }
++            } catch (IOException | RuntimeException e) {
++                closeQuietly(videoSocket);
++                closeQuietly(audioSocket);
++                closeQuietly(controlSocket);
++                throw e;
++            }
++            return new DesktopConnection(videoSocket, audioSocket, controlSocket, true);
++        }
++
+         String socketName = getSocketName(scid);
+ 
+         LocalSocket videoSocket = null;
+@@ -115,40 +187,57 @@ public final class DesktopConnection implements Closeable {
+         return new DesktopConnection(videoSocket, audioSocket, controlSocket);
+     }
+ 
+-    private LocalSocket getFirstSocket() {
+-        if (videoSocket != null) {
+-            return videoSocket;
++    private FileDescriptor getFirstFd() {
++        if (videoFd != null) {
++            return videoFd;
+         }
+-        if (audioSocket != null) {
+-            return audioSocket;
++        if (audioFd != null) {
++            return audioFd;
+         }
+-        return controlSocket;
++        return controlFd;
+     }
+ 
+     public void shutdown() throws IOException {
+-        if (videoSocket != null) {
+-            videoSocket.shutdownInput();
+-            videoSocket.shutdownOutput();
+-        }
+-        if (audioSocket != null) {
+-            audioSocket.shutdownInput();
+-            audioSocket.shutdownOutput();
+-        }
+-        if (controlSocket != null) {
+-            controlSocket.shutdownInput();
+-            controlSocket.shutdownOutput();
++        shutdown(videoSocket);
++        shutdown(audioSocket);
++        shutdown(controlSocket);
++    }
++
++    private static void shutdown(Closeable socket) throws IOException {
++        if (socket instanceof LocalSocket) {
++            ((LocalSocket) socket).shutdownInput();
++            ((LocalSocket) socket).shutdownOutput();
++        } else if (socket instanceof Socket) {
++            Socket tcpSocket = (Socket) socket;
++            try {
++                tcpSocket.shutdownInput();
++            } catch (IOException e) {
++                // already closed
++            }
++            try {
++                tcpSocket.shutdownOutput();
++            } catch (IOException e) {
++                // already closed
++            }
+         }
+     }
+ 
+     public void close() throws IOException {
+-        if (videoSocket != null) {
+-            videoSocket.close();
+-        }
+-        if (audioSocket != null) {
+-            audioSocket.close();
+-        }
+-        if (controlSocket != null) {
+-            controlSocket.close();
++        closeQuietly(videoSocket);
++        closeQuietly(audioSocket);
++        closeQuietly(controlSocket);
++        closeQuietly(videoPfd);
++        closeQuietly(audioPfd);
++        closeQuietly(controlPfd);
++    }
++
++    private static void closeQuietly(Closeable closeable) {
++        if (closeable != null) {
++            try {
++                closeable.close();
++            } catch (IOException e) {
++                // ignore
++            }
+         }
+     }
+ 
+@@ -160,7 +249,7 @@ public final class DesktopConnection implements Closeable {
+         System.arraycopy(deviceNameBytes, 0, buffer, 0, len);
+         // byte[] are always 0-initialized in java, no need to set '\0' explicitly
+ 
+-        FileDescriptor fd = getFirstSocket().getFileDescriptor();
++        FileDescriptor fd = getFirstFd();
+         IO.writeFully(fd, buffer, 0, buffer.length);
+     }
+ 
