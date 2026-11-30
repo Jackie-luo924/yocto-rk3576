@@ -1,0 +1,21 @@
+/*
+ * RK3576 自研远程桌面 —— 控制端（WP4 骨架 + WP5 触控）。
+ * 使用公共 SDK API 构建（sdk_version: current），可单独安装到手机 / 平板。
+ */
+android_app {
+    name: "RkRemoteClient",
+    manifest: "AndroidManifest.xml",
+    srcs: ["src/**/*.java"],
+
+    sdk_version: "current",
+    min_sdk_version: "26",
+    certificate: "platform",
+
+    // 调试期不需要预编译与压缩优化
+    dex_preopt: {
+        enabled: false,
+    },
+    optimize: {
+        enabled: false,
+    },
+}

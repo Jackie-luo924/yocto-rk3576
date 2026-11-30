@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.rk.remote">
+
+    <!-- 无界面服务：由 init 以 app_process 方式加载，不需要任何组件 -->
+    <application
+        android:hasCode="true"
+        android:label="RK Remote Agent" />
+</manifest>

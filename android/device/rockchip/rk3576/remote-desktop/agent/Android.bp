@@ -1,0 +1,22 @@
+// RK3576 remote-agent（WP1 fork 骨架）
+//
+// 说明：scrcpy server 上游用 gradle 产出 "scrcpy-server"（jar/dex），
+// 这里改成 AOSP soong 构建，产出 platform 签名的 APK（内含 classes.dex），
+// 由 init 通过 app_process 以 CLASSPATH 方式加载，不依赖 adb。
+android_app {
+    name: "RkRemote",
+    manifest: "AndroidManifest.xml",
+    srcs: ["src/**/*.java"],
+
+    platform_apis: true,
+    certificate: "platform",
+    privileged: false,
+
+    // 常驻服务由 init 拉起，不需要预编译 oat，避免首次启动卡顿
+    dex_preopt: {
+        enabled: false,
+    },
+    optimize: {
+        enabled: false,
+    },
+}
