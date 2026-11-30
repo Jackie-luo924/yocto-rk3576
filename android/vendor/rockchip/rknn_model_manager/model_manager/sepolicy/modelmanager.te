@@ -1,0 +1,8 @@
+hal_attribute(vendor_modelmanager)
+hal_attribute_service(hal_vendor_modelmanager, hal_vendor_modelmanager_service)
+
+binder_call(hal_vendor_modelmanager_client, hal_vendor_modelmanager_server)
+binder_call(hal_vendor_modelmanager_server, hal_vendor_modelmanager_client)
+
+hal_client_domain(system_app, hal_vendor_modelmanager)
+

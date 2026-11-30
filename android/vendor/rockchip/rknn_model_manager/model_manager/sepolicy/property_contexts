@@ -1,0 +1,2 @@
+ro.vendor.rknn.modelmanager.debug_token u:object_r:vendor_mms_debug_prop:s0 exact string
+ro.vendor.rknn.modelmanager.debug_max_files u:object_r:vendor_mms_debug_prop:s0 exact string

@@ -1,0 +1,39 @@
+{
+    "_comment": "全自动配置示例 - 将此文件放在模型目录中，所有参数自动发现",
+    "model_dir": "auto",
+
+    "name": "auto",
+    "model": "auto",
+    "weight": "auto",
+    "model2": "auto",
+    "weight2": "auto",
+    "model3": "auto",
+    "weight3": "auto",
+    "vocab": "auto",
+    "embed": "auto",
+    "mel_filter": "auto",
+
+    "img_start": "auto",
+    "img_end": "auto",
+    "img_content": "auto",
+    "audio_start": "auto",
+    "audio_end": "auto",
+    "audio_content": "auto",
+    "qwenvl": "auto",
+    "img-width": 0,
+    "img-height": 0,
+    "embedding": "auto",
+
+    "ctx_size": 1024,
+    "predict": 512,
+    "temp": 0.8,
+    "top_k": 1,
+    "top_p": 0.8,
+    "repeat_penalty": 1.1,
+    "presence_penalty": 1.0,
+    "frequency_penalty": 1.0,
+
+    "host": "127.0.0.1",
+    "port": 8090,
+    "timeout": 30
+}

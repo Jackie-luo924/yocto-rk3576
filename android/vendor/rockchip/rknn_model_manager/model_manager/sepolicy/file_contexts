@@ -1,0 +1,4 @@
+/vendor/bin/hw/rockchip.hardware.modelmanager.service u:object_r:vendor-modelmanager-default_exec:s0
+/vendor/bin/modelmanagerd u:object_r:vendor-modelmanagerd_exec:s0
+/data/vendor/mms(/.*)? u:object_r:vendor_modelmanagerd_data_file:s0
+

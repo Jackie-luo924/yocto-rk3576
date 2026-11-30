@@ -1,0 +1,6 @@
+(/.*)?                                  u:object_r:vendor_file:s0
+# Permission XMLs
+/etc/permissions(/.*)?                  u:object_r:vendor_configs_file:s0
+# Service binary
+/bin/hw/rockchip\.hardware\.modelmanager\.service u:object_r:vendor-modelmanager-default_exec:s0
+/bin/modelmanagerd u:object_r:vendor-modelmanagerd_exec:s0

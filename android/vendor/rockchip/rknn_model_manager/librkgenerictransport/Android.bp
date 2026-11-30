@@ -1,0 +1,17 @@
+cc_library_static {
+    name: "librkgenerictransport",
+    vendor_available: true,
+    srcs: [
+        "Transport.cpp",
+        "TransportClient.cpp",
+        "ServiceManager.cpp",
+    ],
+    export_include_dirs: ["."],
+    shared_libs: [
+        "libbase",
+        "libbinder_ndk",
+    ],
+    static_libs: [
+        "rockchip.hardware.generic.transport-V1-ndk",
+    ],
+}

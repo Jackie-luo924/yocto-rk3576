@@ -1,0 +1,18 @@
+cc_test {
+    name: "VtsRockchipTransportTest",
+    srcs: [
+        "VtsTransportTest.cpp",
+    ],
+    shared_libs: [
+        "libbinder_ndk",
+        "libbase",
+        "rockchip.hardware.generic.transport-V1-ndk",
+    ],
+    static_libs: [
+        "libgtest",
+    ],
+    cflags: [
+        "-Wall",
+        "-Werror",
+    ],
+}

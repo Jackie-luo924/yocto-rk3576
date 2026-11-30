@@ -1,0 +1,23 @@
+cc_binary {
+    name: "ModelRegisterTools",
+    vendor: true,
+    srcs: [
+        "ModelRegisterTools.cpp",
+    ],
+    static_libs: [
+        "librkgenerictransport",
+        "rockchip.hardware.generic.transport-V1-ndk",
+        "libmodel_manager_protocol",
+    ],
+    shared_libs: [
+        "libbase",
+        "libbinder_ndk",
+        "libjsoncpp",
+        "libprotobuf-cpp-lite",
+    ],
+    cflags: [
+        "-Wall",
+        "-Werror",
+        "-Wno-unused-parameter",
+    ],
+}

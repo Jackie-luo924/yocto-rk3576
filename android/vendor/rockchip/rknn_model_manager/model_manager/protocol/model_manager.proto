@@ -1,0 +1,142 @@
+syntax = "proto3";
+
+package rockchip.modelmanager;
+
+option java_package = "com.rockchip.modelmanager.protocol";
+option java_outer_classname = "ModelManagerProtocol";
+
+// 模型基本信息 ModelBasicInfo
+message ModelBasicInfo {
+    string name = 1;
+    string alias = 2;
+    int32 memory = 3;
+}
+
+// 通用响应结构
+message CommonResponse {
+    int32 code = 1;
+    string message = 2;
+    // result 字段根据具体命令可能是不同的结构，这里定义为 bytes 或具体的 message
+    // 为了兼容 JSON 的 result: {}，在 proto 中如果不使用 google.protobuf.Struct，
+    // 通常针对特定命令有特定 Response 结构。
+    // 这里为了对应 protocol.md 的 result 字段，我们可以定义具体的 Result 消息
+    ModelBasicInfo basic_info = 3 [json_name = "basicInfo"];
+}
+
+// 模型基础结构 ModelInfo
+message ModelInfo {
+    ModelBasicInfo basic_info = 1 [json_name = "basicInfo"];
+    int32 device_id = 2 [json_name = "deviceId"];
+    string device = 3;
+    int64 timestamp_started = 4 [json_name = "timestampStarted"];
+    int64 timestamp_last_used = 5 [json_name = "timestampLastUsed"];
+}
+
+// LLM 模型详细配置 (对应 ModelConfig 中的 models map 的 value)
+message LLMConfig {
+    string alias = 1;
+    string model = 2;
+    string weight = 3;
+    string model2 = 4;
+    string weight2 = 5;
+    string model3 = 6;
+    string weight3 = 7;
+    string vocab = 8;
+    string embed = 9;
+    string mel_filter = 10 [json_name = "mel-filter"];
+    int32 ctx_size = 11 [json_name = "ctx-size"];
+    int32 predict = 12;
+    float temp = 13;
+    int32 top_k = 14 [json_name = "top-k"];
+    float top_p = 15 [json_name = "top-p"];
+    float repeat_penalty = 16 [json_name = "repeat-penalty"];
+    float presence_penalty = 17 [json_name = "presence-penalty"];
+    float frequency_penalty = 18 [json_name = "frequency-penalty"];
+    string img_start = 19 [json_name = "img-start"];
+    string img_end = 20 [json_name = "img-end"];
+    string img_content = 21 [json_name = "img-content"];
+    string audio_start = 22 [json_name = "audio-start"];
+    string audio_end = 23 [json_name = "audio-end"];
+    string audio_content = 24 [json_name = "audio-content"];
+    bool qwenvl = 25;
+    string chat_template_file = 26 [json_name = "chat-template-file"];
+    int32 img_width = 27 [json_name = "img-width"];
+    int32 img_height = 28 [json_name = "img-height"];
+    bool embedding = 29;
+}
+
+// 模型配置结构 ModelConfig
+message ModelConfig {
+    string host = 1;
+    int32 port = 2;
+    int32 timeout = 3;
+    map<string, LLMConfig> models = 4;
+}
+
+// Reason 结构
+message Reason {
+    string type = 1;
+    string desc = 2;
+}
+
+// ------------------------------------
+// 客户端请求结构
+// ------------------------------------
+
+// COMMAND_REGISTER
+message RegisterRequest {
+    ModelConfig model_config = 1 [json_name = "modelConfig"];
+}
+
+// COMMAND_START
+message StartRequest {
+    ModelInfo model_info = 1 [json_name = "modelInfo"];
+    bool allow = 2;
+    Reason reason = 3;
+}
+
+// COMMAND_STOP
+message StopRequest {
+    ModelBasicInfo basic_info = 1 [json_name = "basicInfo"];
+    Reason reason = 2;
+}
+
+// COMMAND_QUERY
+message QueryRequest {
+    enum QueryType {
+        QUERY_UNDEFINED = 0;
+        QUERY_REGISTERED = 1;
+        QUERY_RUNNING = 2;
+        QUERY_ALL = 3;
+    }
+    QueryType type = 1 [json_name = "type"];
+}
+
+message QueryResult {
+    repeated ModelBasicInfo registered_models = 1 [json_name = "registeredModels"];
+    repeated ModelInfo running_models = 2 [json_name = "runningModels"];
+}
+
+// Query Response 包装 (对应 CommonResponse 的 result 字段填充了内容)
+message QueryResponse {
+    int32 code = 1;
+    string message = 2;
+    QueryResult result = 3;
+}
+
+// ------------------------------------
+// 服务端回调请求
+// ------------------------------------
+
+// COMMAND_INIT
+message InitRequest {
+    ModelInfo model_info = 1 [json_name = "modelInfo"];
+    Reason reason = 2;
+    int32 timeout = 3;
+}
+
+// COMMAND_LAST_USED
+message LastUsedRequest {
+    ModelInfo model_info = 1 [json_name = "modelInfo"];
+}
+

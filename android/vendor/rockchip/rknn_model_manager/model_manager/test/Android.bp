@@ -1,0 +1,30 @@
+cc_binary {
+    name: "ModelManagerTest",
+    vendor: true,
+    srcs: [
+        "ModelManagerTest.cpp",
+    ],
+    static_libs: [
+        "rockchip.hardware.generic.transport-V1-ndk",
+        "libmodel_manager_protocol",
+        "libgtest",
+    ],
+    shared_libs: [
+        "libbase",
+        "libbinder_ndk",
+        "libjsoncpp",
+        "libprotobuf-cpp-lite",
+    ],
+}
+
+cc_binary {
+    name: "RKNNModelStartStopTest",
+    vendor: true,
+    srcs: [
+        "test_lib.cpp",
+    ],
+    shared_libs: [
+        "libbase",
+        "librkllm3-server",
+    ],
+}

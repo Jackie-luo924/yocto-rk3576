@@ -1,0 +1,52 @@
+genrule {
+    name: "gen-modelmanager-rockchip.rc",
+    srcs: [
+        ":modelmanager-rockchip.rc",
+    ],
+    cmd: "sed -E 's/\\/vendor/\\/apex\\/com.rockchip.modelmanager/' $(in) > $(out)",
+    out: ["modelmanager-rockchip.rc"],
+}
+
+apex_key {
+    name: "com.rockchip.modelmanager.key",
+    public_key: "com.rockchip.modelmanager.avbpubkey",
+    private_key: "com.rockchip.modelmanager.pem",
+}
+
+android_app_certificate {
+    name: "com.rockchip.modelmanager.certificate",
+    certificate: "com.rockchip.modelmanager",
+}
+
+prebuilt_etc {
+    name: "com.rockchip.modelmanager.rc",
+    src: ":gen-modelmanager-rockchip.rc",
+    installable: false,
+}
+
+apex {
+    name: "com.rockchip.modelmanager",
+    manifest: "apex_manifest.json",
+    key: "com.rockchip.modelmanager.key",
+    certificate: ":com.rockchip.modelmanager.certificate",
+    updatable: false,
+    use_vndk_as_stable: true,
+    //defaults: [
+    //    "rockchip-modelmanager-config-default",
+    //],
+    file_contexts: "file_contexts",
+    soc_specific: true,
+    binaries: [
+        "rockchip.hardware.modelmanager.service",
+        "modelmanagerd",
+    ],
+    prebuilts: [
+        "com.rockchip.modelmanager.rc",
+    ],
+    vintf_fragments: [
+        ":modelmanager-rockchip.xml",
+    ],
+    overrides: [
+        "rockchip.hardware.modelmanager",
+    ],
+}

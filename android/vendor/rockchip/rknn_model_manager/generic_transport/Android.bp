@@ -1,0 +1,35 @@
+// --- AIDL Interface Definition ---
+aidl_interface {
+    name: "rockchip.hardware.generic.transport",
+    vendor_available: true,
+    srcs: [
+        "rockchip/hardware/generic/transport/*.aidl",
+    ],
+    stability: "vintf",
+    backend: {
+        ndk: {
+            enabled: true,
+            apex_available: [
+                "//apex_available:anyapex",
+                "//apex_available:platform",
+            ],
+        },
+        cpp: {
+            enabled: false,
+        },
+        java: {
+            enabled: true,
+            apex_available: [
+                "//apex_available:anyapex",
+                "//apex_available:platform",
+            ],
+        },
+    },
+    versions_with_info: [
+        {
+            version: "1",
+            imports: [],
+        },
+    ],
+    frozen: true,
+}

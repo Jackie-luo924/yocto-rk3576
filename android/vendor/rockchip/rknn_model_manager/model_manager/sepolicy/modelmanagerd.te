@@ -1,0 +1,20 @@
+type vendor-modelmanagerd, domain;
+type vendor-modelmanagerd_exec, exec_type, vendor_file_type, file_type;
+net_domain(vendor-modelmanagerd)
+
+init_daemon_domain(vendor-modelmanagerd)
+
+hal_client_domain(vendor-modelmanagerd, hal_vendor_modelmanager)
+
+binder_use(vendor-modelmanagerd)
+
+allow vendor-modelmanagerd fuse:file r_file_perms;
+allow vendor-modelmanagerd system_app:fd use;
+
+# transfer proxy
+allow vendor-modelmanagerd transfer_proxy_socket:sock_file write;
+allow vendor-modelmanagerd rk1820_firmware_update_server:unix_stream_socket connectto;
+allow vendor-modelmanagerd dmabuf_system_heap_device:chr_file r_file_perms;
+allow vendor-modelmanagerd vendor_modelmanagerd_data_file:dir create_dir_perms;
+allow vendor-modelmanagerd vendor_modelmanagerd_data_file:file create_file_perms;
+get_prop(vendor-modelmanagerd, vendor_mms_debug_prop)

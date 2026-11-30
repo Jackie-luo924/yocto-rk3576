@@ -1,0 +1,9 @@
+type vendor-modelmanager-default, domain;
+type vendor-modelmanager-default_exec, exec_type, vendor_file_type, file_type;
+
+init_daemon_domain(vendor-modelmanager-default)
+
+hal_server_domain(vendor-modelmanager-default, hal_vendor_modelmanager)
+binder_use(vendor-modelmanager-default)
+
+allow vendor-modelmanager-default fuse:file r_file_perms;

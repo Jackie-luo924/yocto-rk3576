@@ -1,0 +1,15 @@
+on post-fs-data
+    mkdir /data/vendor/mms 0770 root system
+    mkdir /data/vendor/mms/llm_http_debug 0770 root system
+    restorecon_recursive /data/vendor/mms
+
+service vendor.modelmanager-rockchip /vendor/bin/hw/rockchip.hardware.modelmanager.service
+    class hal
+    user root
+    group system
+
+service vendor.modelmanagerd /vendor/bin/modelmanagerd
+    class main
+    user root
+    group system
+
