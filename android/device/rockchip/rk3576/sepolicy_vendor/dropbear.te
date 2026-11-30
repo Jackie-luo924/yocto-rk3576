@@ -1,0 +1,10 @@
+# dropbear SSH server (RK3576)
+type dropbear, domain;
+type dropbear_exec, exec_type, vendor_file_type, file_type;
+
+# 开发板 SSH 会话需要完整 root 权限（读写 /data、分配 pty、访问网络、执行 shell），
+# 逐条授权成本高且易漏，这里使用 permissive 域：仅记录未放行的访问，不拒绝。
+# 仅用于 userdebug 开发板镜像。
+permissive dropbear;
+
+init_daemon_domain(dropbear)

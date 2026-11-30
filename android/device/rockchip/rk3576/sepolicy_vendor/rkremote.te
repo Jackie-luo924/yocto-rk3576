@@ -1,0 +1,11 @@
+# remote-agent（WP1：fork scrcpy server 的自研远程桌面被控端）
+# 以 init service 方式通过 app_process 加载 /system/app/RkRemote/RkRemote.apk
+type rkremote, domain;
+type rkremote_exec, exec_type, file_type, vendor_file_type;
+
+# userdebug 阶段先放开，避免虚拟显示/编码/输入注入等权限逐条补规则；
+# 上线前（CP6 之后）再改为 enforcing 并逐条 allow
+permissive rkremote;
+
+# 允许 init 派生（app_process 由 init 直接 exec）
+init_daemon_domain(rkremote)

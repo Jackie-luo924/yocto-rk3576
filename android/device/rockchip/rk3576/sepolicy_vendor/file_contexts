@@ -1,0 +1,13 @@
+/vendor/lib(64)?/hw/vulkan.rk3576.so            u:object_r:same_process_hal_file:s0
+
+/sys/devices/platform/2a580000.otp/rockchip-otp0/nvmem u:object_r:sysfs_nvmem:s0
+
+# dropbear SSH server
+/vendor/bin/dropbear                             u:object_r:dropbear_exec:s0
+/vendor/bin/dropbearkey                          u:object_r:dropbear_exec:s0
+/vendor/bin/sftp-server                          u:object_r:dropbear_exec:s0
+/vendor/bin/ssh-setup.sh                         u:object_r:dropbear_exec:s0
+
+# rkvnc VNC 服务
+/vendor/bin/rkvnc                                u:object_r:rkvnc_exec:s0
+/vendor/bin/rkvnc-setup.sh                       u:object_r:rkvnc_exec:s0
