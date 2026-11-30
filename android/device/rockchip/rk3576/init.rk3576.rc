@@ -1,0 +1,228 @@
+import /vendor/etc/init/hw/init.gki.rc
+on property:sys.boot_completed=1
+    chown system system /sys/class/devfreq/27800000.gpu/governor
+    chown system system /sys/class/devfreq/27800000.gpu/min_freq
+    chown system system /sys/class/devfreq/27800000.gpu/max_freq
+
+    chmod 0664 /sys/class/devfreq/27800000.gpu/governor
+    chmod 0664 /sys/class/devfreq/27800000.gpu/min_freq
+    chmod 0664 /sys/class/devfreq/27800000.gpu/max_freq
+
+
+    write /sys/devices/system/cpu/cpu0/cpufreq/scaling_min_freq 0
+    write /sys/devices/system/cpu/cpu4/cpufreq/scaling_min_freq 0
+
+    write /sys/devices/system/cpu/cpufreq/policy0/scaling_governor schedutil
+    write /sys/devices/system/cpu/cpufreq/policy4/scaling_governor schedutil
+
+    write /sys/class/devfreq/dmc/governor dmc_ondemand
+
+    write /dev/vehicle 88
+
+on charger
+    chown system system /sys/class/devfreq/27800000.gpu/governor
+    chown system system /sys/class/devfreq/27800000.gpu/min_freq
+    chown system system /sys/class/devfreq/27800000.gpu/max_freq
+
+    chmod 0664 /sys/class/devfreq/27800000.gpu/governor
+    chmod 0664 /sys/class/devfreq/27800000.gpu/min_freq
+    chmod 0664 /sys/class/devfreq/27800000.gpu/max_freq
+
+
+    write /sys/devices/system/cpu/cpu0/cpufreq/scaling_min_freq 0
+    write /sys/devices/system/cpu/cpu4/cpufreq/scaling_min_freq 0
+
+    write /sys/devices/system/cpu/cpufreq/policy0/scaling_governor schedutil
+    write /sys/devices/system/cpu/cpufreq/policy4/scaling_governor schedutil
+
+    write /sys/class/devfreq/dmc/governor dmc_ondemand
+
+on boot
+    chown system system /sys/class/thermal/thermal_zone0/policy
+    chown system system /sys/class/thermal/thermal_zone1/policy
+    chown system system /sys/class/thermal/thermal_zone2/policy
+
+    write /dev/cpuset/foreground/cpus 0-7
+    write /dev/cpuset/foreground/boost/cpus 0-7
+    write /dev/cpuset/background/cpus 0-7
+    write /dev/cpuset/system-background/cpus 0-7
+    write /dev/cpuset/top-app/cpus 0-7
+
+    # reduce schedul time to improve io performance
+    write /sys/kernel/debug/sched_features NO_ENERGY_AWARE
+
+    chown system system /sys/devices/platform/2602e000.syscon/2602e000.syscon:usb2-phy@0/otg_mode
+    chmod 0660 /sys/devices/platform/2602e000.syscon/2602e000.syscon:usb2-phy@0/otg_mode
+
+    # The initial load of RT process, set the range of 0-1024, set the RT task above 300 will preferentially run on the cpuB(cpu4-cpu7)
+    write /proc/sys/kernel/sched_util_clamp_min_rt_default 0
+
+    write /proc/sys/vm/dirty_ratio 10
+    write /proc/sys/vm/dirty_background_ratio 1
+    write /proc/sys/vm/dirty_writeback_centisecs 100
+    write /proc/sys/vm/dirty_expire_centisecs 500
+
+    chown system system /dev/ttyS1
+    chmod 0666 /dev/ttyS1
+    chown system system /dev/ttyS3
+    chmod 0666 /dev/ttyS3
+    chown system system /dev/ttyS4
+    chmod 0666 /dev/ttyS4
+    chown system system /dev/ttyS7
+    chmod 0666 /dev/ttyS7
+    chown system system /dev/ttyS8
+    chmod 0666 /dev/ttyS8
+    chown system system /dev/ttyS10
+    chmod 0666 /dev/ttyS10
+
+    chown system system /sys/class/leds/fan/brightness
+    chmod 0666 /sys/class/leds/fan/brightness
+    chown system system /sys/class/leds/lte_pwr/brightness
+    chmod 0666 /sys/class/leds/lte_pwr/brightness
+    chown system system /sys/class/leds/lte_rst/brightness
+    chmod 0666 /sys/class/leds/lte_rst/brightness
+    chown system system /sys/class/leds/usb1_pwr/brightness
+    chmod 0666 /sys/class/leds/usb1_pwr/brightness
+    chown system system /sys/class/leds/usb2_pwr/brightness
+    chmod 0666 /sys/class/leds/usb2_pwr/brightness
+    chown system system /sys/class/leds/usb3_pwr/brightness
+    chmod 0666 /sys/class/leds/usb3_pwr/brightness
+    chown system system /sys/class/leds/usb4_pwr/brightness
+    chmod 0666 /sys/class/leds/usb4_pwr/brightness
+    chown system system /sys/class/leds/usb5_pwr/brightness
+    chmod 0666 /sys/class/leds/usb5_pwr/brightness
+    chown system system /sys/class/leds/usb6_pwr/brightness
+    chmod 0666 /sys/class/leds/usb6_pwr/brightness
+    chown system system /sys/class/leds/usb_hub1_reset/brightness
+    chmod 0666 /sys/class/leds/usb_hub1_reset/brightness
+    chown system system /sys/class/leds/usb_hub2_reset/brightness
+    chmod 0666 /sys/class/leds/usb_hub2_reset/brightness
+    chown system system /sys/class/leds/wdt_en/brightness
+    chmod 0666 /sys/class/leds/wdt_en/brightness
+    chown system system /sys/class/leds/work/brightness
+    chmod 0666 /sys/class/leds/work/brightness
+
+on init
+    # Increased power consumption and CPU in exchange for memory
+    write /proc/sys/vm/swappiness 100
+    write /sys/block/zram0/comp_algorithm lz4
+
+    chown system system /sys/system_monitor/system_status
+    chmod 0666 /sys/system_monitor/system_status
+
+    chown system system /sys/class/devfreq/dmc/system_status
+    chmod 0666 /sys/class/devfreq/dmc/system_status
+
+on early-init
+    write /sys/devices/system/cpu/cpufreq/policy0/scaling_governor performance
+    write /sys/devices/system/cpu/cpufreq/policy4/scaling_governor performance
+    write /sys/class/devfreq/dmc/governor performance
+    chown system system /sys/power/mem_sleep
+    chmod 0660 /sys/power/mem_sleep
+
+    # usb controller
+    setprop sys.usb.controller "23000000.usb"
+
+# ======================================================================
+# eAVB 三设备局域网 L2 桥接（PLAN01）
+# br0 = eth0 + eth1，IP 192.168.1.2/24
+# Jetson (.1) — eth0 — [RK3576 br0 .2] — eth1 — STM32 (.10)
+# ======================================================================
+on post-fs-data
+    chmod 0755 /vendor/bin/eavb-bridge-setup.sh
+    # /vendor 已挂载，启动桥接配置（脚本内部等待 eth0/eth1 就绪）
+    start eavb-bridge-setup
+
+service eavb-bridge-setup /vendor/bin/eavb-bridge-setup.sh
+    class core
+    user root
+    group root
+    oneshot
+    # 桥接操作需要 CAP_NET_ADMIN；root 运行已具备
+    seclabel u:r:vendor_init:s0
+    disabled
+
+# gPTP slave（PLAN01 §4.3：绑定物理口 eth0，非 br0）
+# 前置：需用 NDK 交叉编译 linuxptp 的 ptp4l 并推送到 /vendor/bin/。
+# 桥接完成后由属性触发启动；首期可先注释掉，用软件时钟跑通 AVTP 数据面。
+on property:persist.eavb.ptp4l.enable=1
+    start eavb-ptp4l
+
+service eavb-ptp4l /vendor/bin/ptp4l -f /vendor/etc/ptp4l-eavb.cfg -i eth0
+    class core
+    user root
+    group root
+    # 持续运行，不是 oneshot
+    seclabel u:r:vendor_init:s0
+    disabled
+
+# ======================================================================
+# 无头远程桌面开机初始化（PLAN03）
+# WiFi 自动连接 + ADB TCP + 无线调试 + Tailscale 自启
+# 配置属性：
+#   persist.remote.wifi.ssid        WiFi 名称
+#   persist.remote.wifi.password    WiFi 密码（留空为开放网络）
+#   persist.remote.adb.port         ADB TCP 端口（默认 5555）
+#   persist.remote.tailscale.enable 是否自启 Tailscale（0/1）
+# ======================================================================
+on post-fs-data
+    chmod 0755 /vendor/bin/remote-desktop-setup.sh
+
+on property:sys.boot_completed=1
+    start remote-desktop-setup
+
+service remote-desktop-setup /vendor/bin/remote-desktop-setup.sh
+    class core
+    user root
+    group root
+    oneshot
+    # 需要网络配置权限 + ADB/设置写入权限；root 运行已具备
+    seclabel u:r:vendor_init:s0
+    disabled
+
+# ======================================================================
+# SSH 服务（dropbear）：仅密钥登录，端口 22
+# 主机密钥首次启动自动生成到 /data/misc/dropbear/
+# 公钥：/data/misc/dropbear/home/.ssh/authorized_keys
+#       （首次启动从 /vendor/etc/dropbear/authorized_keys 初始化）
+# ======================================================================
+on property:sys.boot_completed=1
+    start sshd
+
+service sshd /vendor/bin/ssh-setup.sh
+    class core
+    user root
+    group root
+    seclabel u:r:dropbear:s0
+    disabled
+
+# ======================================================================
+# VNC 服务（rkvnc）：手机用任意 VNC 客户端连接 <IP>:5900
+# 默认密码 rk3576，可用 setprop persist.rkvnc.password <新密码> 覆盖
+# 无客户端连接时不截屏，几乎不占 CPU
+# ======================================================================
+on property:sys.boot_completed=1
+    start rkvnc
+
+service rkvnc /vendor/bin/rkvnc-setup.sh
+    class core
+    user root
+    group root
+    seclabel u:r:rkvnc:s0
+    disabled
+
+# ======================================================================
+# remote-agent（WP1：自研远程桌面被控端，主路径；rkvnc 保留为降级兜底）
+# 不依赖 adb：客户端分别连接 video/control 两个 TCP 端口
+# 一次进程服务一个会话，结束后退出，由 init 自动拉起
+# ======================================================================
+on property:sys.boot_completed=1
+    start rkremote
+
+service rkremote /system/bin/app_process / com.rk.remote.AgentMain
+    class core
+    user root
+    group root
+    setenv CLASSPATH /system/app/RkRemote/RkRemote.apk
+    seclabel u:r:rkremote:s0
+    disabled

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 保留 dummy（eAVB 的 eth0/eth1/br0 不交给 EthernetService 接管），
+         额外接管 RG200U-CN 5G 模组的 usb0（ECM/RNDIS/NCM 网卡形态） -->
+    <string translatable="false" name="config_ethernet_iface_regex">dummy\\d+|usb\\d</string>
+</resources>
