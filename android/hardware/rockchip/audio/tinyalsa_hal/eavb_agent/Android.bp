@@ -1,0 +1,17 @@
+// eAVB native agent（AF_PACKET + libavtp，静态链接）
+// 安装到 /vendor/bin/eavb_agent，随 update.img 固化，无需 adb push。
+
+cc_binary {
+    name: "eavb_agent",
+    vendor: true,
+    srcs: [
+        "eavb_agent.c",
+    ],
+    static_libs: [
+        "libavtp_eavb",
+    ],
+    cflags: [
+        "-Wall",
+        "-Wextra",
+    ],
+}
